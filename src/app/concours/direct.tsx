@@ -1,7 +1,9 @@
 import { router, Stack } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Confettis, Rebond } from '../../components/anim';
 import { FicheMot } from '../../components/FicheMot';
+import { jouer } from '../../components/sons';
 import { confirmer } from '../../components/outils';
 import { C, E, R } from '../../components/theme';
 import { Avatar, Bouton, Ecran, Rangee, Texte, Vide } from '../../components/ui';
@@ -14,6 +16,14 @@ export default function Direct() {
   const enCours = donnees.enCours;
   const [cacher, setCacher] = useState(false);
   const fini = useRef(false);
+  const [bravo, setBravo] = useState(0);
+  const phase = enCours?.etat.phase;
+  const phasePrecedente = useRef(phase);
+
+  useEffect(() => {
+    if (phase === 'championnat' && phasePrecedente.current !== 'championnat') jouer('tambour', donnees.reglages);
+    phasePrecedente.current = phase;
+  }, [phase, donnees.reglages]);
 
   useEffect(() => () => silence(), []);
 
@@ -21,7 +31,7 @@ export default function Direct() {
     if (enCours?.etat.phase === 'termine' && !fini.current) {
       fini.current = true;
       const c = terminerConcours(enCours);
-      router.replace(`/concours/${c.id}`);
+      router.replace({ pathname: '/concours/[id]', params: { id: c.id, fete: '1' } });
     }
   }, [enCours, terminerConcours]);
 
@@ -42,6 +52,14 @@ export default function Direct() {
   const agir = (a: BeeAction) => {
     if (a.type === 'reponse') vibrer(donnees.reglages, a.correct ? 'succes' : 'erreur');
     const suivant = appliquer(s, a);
+    if (a.type === 'reponse') {
+      const etaitActif = s.spellers.find((p) => p.id === qui)?.actif;
+      const estActif = suivant.spellers.find((p) => p.id === qui)?.actif;
+      if (a.correct) {
+        jouer('applaudissements', donnees.reglages);
+        setBravo((x) => x + 1);
+      } else jouer(etaitActif && !estActif ? 'elimine' : 'erreur', donnees.reglages);
+    }
     sauverEnCours({ ...enCours, etat: suivant, historique: [...enCours.historique, s].slice(-60) });
   };
 
@@ -55,6 +73,7 @@ export default function Direct() {
   const enJeu = actifs(s).length;
 
   return (
+    <View style={{ flex: 1 }}>
     <Ecran>
       <Stack.Screen
         options={{
@@ -86,6 +105,7 @@ export default function Direct() {
         </View>
       ) : null}
 
+      <Rebond cle={`${qui}-${s.tentatives.length}`}>
       <View style={[styles.joueur, s.phase === 'championnat' && { backgroundColor: C.miel }]}>
         {joueur ? <Avatar emoji={joueur.emoji} couleur={joueur.couleur} taille={52} /> : null}
         <View style={{ flex: 1 }}>
@@ -97,6 +117,7 @@ export default function Direct() {
           </Text>
         </View>
       </View>
+      </Rebond>
 
       {s.config.minuterie > 0 ? <Minuterie duree={s.config.minuterie} cle={`${s.tentatives.length}-${s.motCourant}-${s.phase}`} /> : null}
 
@@ -144,6 +165,8 @@ export default function Direct() {
         })}
       </View>
     </Ecran>
+    {bravo ? <Confettis declencheur={bravo} nombre={18} duree={1600} /> : null}
+    </View>
   );
 }
 
@@ -162,6 +185,7 @@ function Minuterie({ duree, cle }: { duree: number; cle: string }) {
     const t = setTimeout(() => {
       setReste((r) => r - 1);
       if (reste === 11 || reste === 1) vibrer(donnees.reglages, reste === 1 ? 'erreur' : 'leger');
+      if (reste <= 6 && reste > 1) jouer('tic', donnees.reglages);
     }, 1000);
     return () => clearTimeout(t);
   }, [pause, reste, donnees.reglages]);

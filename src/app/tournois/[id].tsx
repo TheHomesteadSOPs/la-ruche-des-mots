@@ -1,5 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
+import { Confettis, Pulsation } from '../../components/anim';
+import { jouer } from '../../components/sons';
 import { Share, Text, View } from 'react-native';
 import { confirmer, dateFr, medaille } from '../../components/outils';
 import { C, E } from '../../components/theme';
@@ -9,6 +11,7 @@ import { classementTournoi, useStore } from '../../store/store';
 export default function Tournoi() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { donnees, participantParId, modifierTournoi, supprimerTournoi } = useStore();
+  const [fete, setFete] = useState(0);
   const t = donnees.tournois.find((x) => x.id === id);
   if (!t) return <Vide emoji="🏆" titre="Tournoi introuvable" texte="Il a peut-être été supprimé." />;
 
@@ -20,14 +23,25 @@ export default function Tournoi() {
     Share.share({ message: txt }).catch(() => {});
   };
 
+  const clore = () => {
+    modifierTournoi(t.id, { statut: 'termine' });
+    jouer('fanfare', donnees.reglages);
+    setFete((x) => x + 1);
+  };
+
   return (
+    <View style={{ flex: 1 }}>
     <Ecran>
       <Stack.Screen options={{ title: t.nom }} />
       {t.statut === 'actif' ? (
         <Bouton grand titre={`Lancer la manche ${manches.length + 1}`} icone="🎤" onPress={() => router.push({ pathname: '/concours/nouveau', params: { tournoi: t.id } })} />
       ) : (
-        <Carte style={{ backgroundColor: C.mielClair, borderColor: C.miel }}>
-          <Text style={{ fontWeight: '800', color: C.nuit, fontSize: 17 }}>🏆 Tournoi terminé : {tableau[0]?.nom}</Text>
+        <Carte style={{ backgroundColor: C.nuit, borderColor: C.miel, borderWidth: 2, alignItems: 'center' }}>
+          <Pulsation amplitude={0.12}>
+            <Text style={{ fontSize: 52 }}>👑</Text>
+          </Pulsation>
+          <Text style={{ fontWeight: '900', color: C.miel, fontSize: 22, textAlign: 'center' }}>{tableau[0]?.nom ?? '—'}</Text>
+          <Text style={{ color: '#DCE2F0', fontSize: 15 }}>remporte le tournoi !</Text>
         </Carte>
       )}
 
@@ -73,7 +87,7 @@ export default function Tournoi() {
         <Bouton
           titre={t.statut === 'actif' ? 'Clore le tournoi' : 'Rouvrir le tournoi'}
           variante="secondaire"
-          onPress={() => modifierTournoi(t.id, { statut: t.statut === 'actif' ? 'termine' : 'actif' })}
+          onPress={() => (t.statut === 'actif' ? clore() : modifierTournoi(t.id, { statut: 'actif' }))}
         />
         <Bouton
           titre="Supprimer le tournoi"
@@ -87,6 +101,8 @@ export default function Tournoi() {
         />
       </View>
     </Ecran>
+    {fete ? <Confettis declencheur={fete} nombre={80} duree={3200} /> : null}
+    </View>
   );
 }
 

@@ -8,6 +8,7 @@ import { NIVEAUX } from '../../engine/types';
 import { construirePool } from '../../data/pool';
 import { useStore } from '../../store/store';
 import { confirmer } from '../../components/outils';
+import { jouer } from '../../components/sons';
 
 export default function NouveauConcours() {
   const params = useLocalSearchParams<{ tournoi?: string }>();
@@ -45,6 +46,7 @@ export default function NouveauConcours() {
       const mots: Record<string, string> = {};
       pool.paliers.flat().concat(pool.champ).forEach((id) => (mots[id] = motParId(id)?.mot ?? id));
       sauverEnCours({ titre: titre.trim() || 'Concours', tournoiId: tournoi?.id, etat, historique: [], noms, mots });
+      jouer(tournoi ? 'fanfare' : 'tambour', donnees.reglages);
       router.replace('/concours/direct');
     };
     if (donnees.enCours) confirmer('Un concours est déjà en cours', 'Le lancer remplacera le concours non terminé.', go, 'Remplacer');

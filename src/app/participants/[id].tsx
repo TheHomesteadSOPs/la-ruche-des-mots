@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { CarteProgression, GrilleBadges } from '../../components/jeu';
 import { confirmer, motsARevoir } from '../../components/outils';
 import { C } from '../../components/theme';
 import { Avatar, Bouton, Carte, Champ, Ecran, Puce, Rangee, SousTitre, Stat, Texte, Vide } from '../../components/ui';
@@ -10,7 +11,7 @@ import { useStore } from '../../store/store';
 
 export default function Participant() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { donnees, participantParId, modifierParticipant, supprimerParticipant, motParId } = useStore();
+  const { donnees, participantParId, modifierParticipant, supprimerParticipant, motParId, profil } = useStore();
   const p = participantParId(String(id));
 
   const stats = useMemo(() => {
@@ -38,6 +39,13 @@ export default function Participant() {
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Avatar emoji={p.emoji} couleur={p.couleur} taille={84} />
       </View>
+
+      {donnees.reglages.recompenses ? (
+        <>
+          <CarteProgression p={p} profil={profil(p.id)} />
+          <Bouton titre="Coffre aux trésors" icone="🎁" variante="secondaire" onPress={() => router.push({ pathname: '/recompenses', params: { participant: p.id } })} />
+        </>
+      ) : null}
 
       <Carte>
         <Champ etiquette="Prénom ou pseudonyme" value={p.nom} maxLength={30} onChangeText={(nom) => modifierParticipant(p.id, { nom })} />
@@ -85,6 +93,13 @@ export default function Participant() {
         <Stat valeur={stats.essais} libelle="mots en pratique" />
         <Stat valeur={stats.tauxPratique != null ? `${stats.tauxPratique} %` : '—'} libelle="réussite en pratique" />
       </Rangee>
+
+      {donnees.reglages.recompenses ? (
+        <>
+          <SousTitre>Badges ({Object.keys(profil(p.id).badges).length})</SousTitre>
+          <GrilleBadges profil={profil(p.id)} />
+        </>
+      ) : null}
 
       {stats.aRevoir.length ? (
         <Carte>

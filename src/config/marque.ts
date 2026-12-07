@@ -5,6 +5,6 @@ export const MARQUE = {
   editeur: 'Quebec Spelling Bee Masters',
   courriel: 'confidentialite@exemple.ca',
   site: 'https://exemple.ca',
-  version: '1.0.0',
+  version: '2.0.0',
   majPolitique: '29 novembre 2026',
 };

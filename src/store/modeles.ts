@@ -1,4 +1,5 @@
 import type { BeeConfig, BeeState } from '../engine/bee';
+import type { Echange, ProfilJeu, Recompense } from '../engine/recompenses';
 import type { Mot } from '../engine/types';
 
 export interface Participant {
@@ -50,6 +51,8 @@ export interface Tournoi {
   concoursIds: string[];
   statut: 'actif' | 'termine';
   creeLe: number;
+  /** Participant à qui la couronne du tournoi a déjà été remise (pour ne pas la donner deux fois). */
+  couronne?: string;
   config?: Partial<BeeConfig> & { niveaux?: number[]; listeIds?: string[] };
 }
 
@@ -68,6 +71,12 @@ export interface Reglages {
   minuterieDefaut: number;
   accepteRectifiee: boolean;
   avisVu: boolean;
+  /** Effets sonores (applaudissements, trompettes…). */
+  sons: boolean;
+  /** Confettis et animations. */
+  animations: boolean;
+  /** Étoiles, badges, rangs et récompenses. Facultatif. */
+  recompenses: boolean;
 }
 
 export interface ConcoursEnCours {
@@ -89,6 +98,10 @@ export interface Donnees {
   pratique: EssaiPratique[];
   reglages: Reglages;
   enCours?: ConcoursEnCours;
+  /** Progression de chaque participant dans le système de récompenses. */
+  profils: Record<string, ProfilJeu>;
+  recompenses: Recompense[];
+  echanges: Echange[];
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -99,6 +112,9 @@ export const REGLAGES_DEFAUT: Reglages = {
   minuterieDefaut: 60,
   accepteRectifiee: true,
   avisVu: false,
+  sons: true,
+  animations: true,
+  recompenses: true,
 };
 
 export const DONNEES_VIDES: Donnees = {
@@ -109,6 +125,9 @@ export const DONNEES_VIDES: Donnees = {
   tournois: [],
   pratique: [],
   reglages: REGLAGES_DEFAUT,
+  profils: {},
+  recompenses: [],
+  echanges: [],
 };
 
 export const BAREME_DEFAUT = [10, 8, 6, 5, 4, 3, 2, 1];

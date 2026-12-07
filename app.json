@@ -3,7 +3,7 @@
     "name": "La Ruche des mots",
     "slug": "la-ruche-des-mots",
     "scheme": "ruchedesmots",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
     "description": "Animez des concours d’épellation en français : soirées de jeux, fêtes d’enfants et salle de classe.",
     "ios": {
       "bundleIdentifier": "ca.ruchedesmots.app",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -38,7 +38,7 @@
     },
     "android": {
       "package": "ca.ruchedesmots.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#1E2A4A",
         "foregroundImage": "./assets/android-icon-foreground.png",
