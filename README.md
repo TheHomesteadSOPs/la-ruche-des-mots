@@ -1,5 +1,7 @@
 # La Ruche des mots
 
+**Essayer dans le navigateur :** https://thehomesteadsops.github.io/la-ruche-des-mots/
+
 French-language spelling bee host app for Quebec (iOS and Android), built with Expo SDK 58, React Native and Expo Router. Working name; change it in `app.json` and `src/config/marque.ts`.
 
 One host holds the phone, gets each word with its definition, example sentence, origin, part of speech and pronunciations, and marks each answer. The app runs the rounds, eliminations, the championship word and the scoring.
@@ -35,3 +37,7 @@ docs/PUBLICATION.md  store submission guide: data safety, privacy labels, rating
 ```
 
 Store submission steps are in [docs/PUBLICATION.md](docs/PUBLICATION.md).
+
+## Licence
+
+Tous droits réservés. Le code est public à titre de consultation seulement; voir [LICENSE](LICENSE).
