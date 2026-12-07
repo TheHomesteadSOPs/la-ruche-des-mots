@@ -4,6 +4,7 @@ import { Share, Text } from 'react-native';
 import { confirmer } from '../components/outils';
 import { C } from '../components/theme';
 import { Bouton, Carte, Ecran, Interrupteur, Segment, SousTitre, Texte } from '../components/ui';
+import { jouer } from '../components/sons';
 import { dire } from '../components/voix';
 import { MARQUE } from '../config/marque';
 import { useStore } from '../store/store';
@@ -47,6 +48,25 @@ export default function Reglages() {
           La voix utilise le moteur de synthèse de votre appareil. Si l’accent québécois n’est pas installé, l’appareil choisit une autre voix française.
         </Texte>
         <Interrupteur titre="Lire automatiquement" detail="Lire la définition, la phrase ou l’origine dès qu’on l’affiche." valeur={r.lireAuto} onChange={(lireAuto) => modifierReglages({ lireAuto })} />
+      </Carte>
+
+      <SousTitre>Sons et animations</SousTitre>
+      <Carte>
+        <Interrupteur titre="Effets sonores" detail="Applaudissements, trompettes, roulement de tambour… La voix qui dicte les mots n’est pas touchée." valeur={r.sons} onChange={(sons) => modifierReglages({ sons })} />
+        {r.sons ? <Bouton titre="Tester les sons" icone="🎺" variante="secondaire" onPress={() => jouer('victoire', r)} /> : null}
+        <Interrupteur titre="Animations et confettis" detail="Désactivées automatiquement si l’appareil demande de réduire les animations." valeur={r.animations} onChange={(animations) => modifierReglages({ animations })} />
+      </Carte>
+
+      <SousTitre>Récompenses</SousTitre>
+      <Carte>
+        <Interrupteur
+          titre="Système de récompenses"
+          detail="Étoiles, badges, rangs et séries de jours pour motiver les joueurs. Les parents peuvent fixer des récompenses réelles à échanger contre des étoiles."
+          valeur={r.recompenses}
+          onChange={(recompenses) => modifierReglages({ recompenses })}
+        />
+        {r.recompenses ? <Bouton titre="Ouvrir le coffre aux trésors" icone="🎁" variante="secondaire" onPress={() => router.push('/recompenses')} /> : null}
+        <Texte doux style={{ fontSize: 13 }}>Quand c’est désactivé, la progression est mise en pause et rien n’est affiché.</Texte>
       </Carte>
 
       <SousTitre>Jeu</SousTitre>

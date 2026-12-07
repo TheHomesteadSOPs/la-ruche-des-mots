@@ -3,11 +3,16 @@ import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
+import { AbeilleVolante } from '../components/anim';
+import { PastilleEtoiles, PastilleSerie } from '../components/jeu';
 import { C, E, R } from '../components/theme';
+import { rangPour, serieActuelle, solde } from '../engine/recompenses';
 import { Bouton, Carte, Texte } from '../components/ui';
 import { MARQUE } from '../config/marque';
 import { actifs } from '../engine/bee';
 import { useStore } from '../store/store';
+
+const TUILE_RECOMPENSES = { titre: 'Récompenses', detail: 'Étoiles, badges, trésors', icone: '🎁', lien: '/recompenses' };
 
 const TUILES: { titre: string; detail: string; icone: string; lien: string }[] = [
   { titre: 'Pratique', detail: 'Un joueur, l’app dicte', icone: '🎧', lien: '/pratique' },
@@ -19,8 +24,10 @@ const TUILES: { titre: string; detail: string; icone: string; lien: string }[] =
 ];
 
 export default function Accueil() {
-  const { donnees } = useStore();
+  const { donnees, profil } = useStore();
   const enCours = donnees.enCours;
+  const jeu = donnees.reglages.recompenses;
+  const tuiles = jeu ? [TUILES[0], TUILE_RECOMPENSES, ...TUILES.slice(1)] : TUILES;
 
   useFocusEffect(
     useCallback(() => {
@@ -36,7 +43,7 @@ export default function Accueil() {
       <ScrollView contentContainerStyle={{ padding: E.l, gap: E.l, paddingBottom: 48 }}>
         <View style={styles.hero}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <Text style={{ fontSize: 44 }}>🐝</Text>
+            <AbeilleVolante />
             <Pressable accessibilityRole="button" accessibilityLabel="Réglages" onPress={() => router.push('/reglages')} hitSlop={12} style={styles.reglages}>
               <Text style={{ fontSize: 22 }}>⚙️</Text>
             </Pressable>
@@ -57,8 +64,41 @@ export default function Accueil() {
 
         <Bouton grand titre="Nouveau concours" icone="🎤" onPress={() => router.push('/concours/nouveau')} />
 
+        {jeu && donnees.participants.length ? (
+          <View style={{ gap: E.s }}>
+            <Text style={styles.section}>La ruche</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: E.s }}>
+              {donnees.participants.map((p) => {
+                const pr = profil(p.id);
+                const rang = rangPour(pr.xp);
+                return (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${p.nom}, ${rang.nom}, ${solde(pr)} étoiles`}
+                    onPress={() => router.push(`/participants/${p.id}`)}
+                    style={({ pressed }) => [styles.abeille, { borderColor: p.couleur }, pressed && { opacity: 0.85 }]}
+                  >
+                    <Text style={{ fontSize: 30 }}>{p.emoji}</Text>
+                    <Text style={styles.abeilleNom} numberOfLines={1}>
+                      {p.nom}
+                    </Text>
+                    <Text style={styles.abeilleRang} numberOfLines={1}>
+                      {rang.emoji} {rang.nom}
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 4 }}>
+                      <PastilleEtoiles n={solde(pr)} petite />
+                      <PastilleSerie n={serieActuelle(pr)} petite />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : null}
+
         <View style={styles.grille}>
-          {TUILES.map((t) => (
+          {tuiles.map((t) => (
             <Pressable
               key={t.lien}
               accessibilityRole="button"
@@ -86,6 +126,10 @@ const styles = StyleSheet.create({
   nom: { color: C.miel, fontSize: 32, fontWeight: '900' },
   slogan: { color: '#DCE2F0', fontSize: 16 },
   reglages: { backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 999, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  section: { fontSize: 14, fontWeight: '800', color: C.texteDoux, textTransform: 'uppercase', letterSpacing: 0.5 },
+  abeille: { width: 150, backgroundColor: C.carte, borderRadius: R.m, borderWidth: 2, padding: E.m, gap: 4, alignItems: 'flex-start' },
+  abeilleNom: { fontSize: 16, fontWeight: '900', color: C.nuit, maxWidth: 126 },
+  abeilleRang: { fontSize: 12, fontWeight: '700', color: C.mielFonce, maxWidth: 126 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: E.m },
   tuile: { flexBasis: '47%', flexGrow: 1, backgroundColor: C.carte, borderRadius: R.m, borderWidth: 1, borderColor: C.bord, padding: E.l, gap: 4, minHeight: 120 },
   tuileTitre: { fontSize: 17, fontWeight: '800', color: C.nuit },

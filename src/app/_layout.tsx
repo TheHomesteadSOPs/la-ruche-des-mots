@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Celebrations } from '../components/jeu';
 import { Chargement } from '../components/ui';
 import { C } from '../components/theme';
 import { StoreProvider, useStore } from '../store/store';
@@ -10,6 +11,7 @@ function Navigation() {
   const { pret } = useStore();
   if (!pret) return <Chargement />;
   return (
+    <>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: C.fond },
@@ -25,6 +27,8 @@ function Navigation() {
       <Stack.Screen name="concours/direct" options={{ title: 'Concours', gestureEnabled: false }} />
       <Stack.Screen name="pratique/session" options={{ title: 'Pratique' }} />
     </Stack>
+    <Celebrations />
+    </>
   );
 }
 
