@@ -21,6 +21,8 @@ export interface Mot {
   note?: string;
   /** Mot ou sens propre au français québécois. */
   quebecisme?: boolean;
+  /** Fiche ajoutée en v3.1, pas encore révisée par un enseignant du Québec. */
+  aVerifier?: boolean;
   /** Identifiant de la liste personnalisée, le cas échéant. */
   listeId?: string;
 }

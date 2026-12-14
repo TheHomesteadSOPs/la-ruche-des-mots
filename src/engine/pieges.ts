@@ -67,6 +67,7 @@ export function variantesFautives(mot: string): string[] {
     [/th/g, ['t']],
     [/^h/g, ['']],
     [/y/g, ['i']],
+    [/(?<=[aeiou])c$/g, ['k', 'que']],
   ];
   for (const [re, pars] of sons) {
     for (const m of mot.matchAll(re)) {
@@ -77,7 +78,8 @@ export function variantesFautives(mot: string): string[] {
   }
   // Lettres muettes à la fin.
   const fin = mot.match(/[stdx]$/);
-  if (fin && mot.length > 3) {
+  // Dès trois lettres (« dos », « lit », « six ») : la dernière lettre ne s'entend pas.
+  if (fin && mot.length > 2) {
     ajout(mot.slice(0, -1));
     for (const autre of ['s', 't', 'x', 'd']) if (autre !== fin[0]) ajout(mot.slice(0, -1) + autre);
   } else if (/[aiouéè]$/.test(mot)) {

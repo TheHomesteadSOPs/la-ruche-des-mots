@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { AbeilleVolante } from '../components/anim';
@@ -10,6 +10,7 @@ import { rangPour, serieActuelle, solde } from '../engine/recompenses';
 import { Bouton, Carte, Texte } from '../components/ui';
 import { MARQUE } from '../config/marque';
 import { actifs } from '../engine/bee';
+import { extraireCode } from '../engine/partage';
 import { useStore } from '../store/store';
 
 const TUILE_RECOMPENSES = { titre: 'Récompenses', detail: 'Étoiles, badges, trésors', icone: '🎁', lien: '/recompenses' };
@@ -29,6 +30,16 @@ export default function Accueil() {
   const enCours = donnees.enCours;
   const jeu = donnees.reglages.recompenses;
   const tuiles = jeu ? [TUILES[0], TUILE_RECOMPENSES, ...TUILES.slice(1)] : TUILES;
+
+  // Version web : un lien de partage (…/#liste=RUCHE1.…) ouvre l'écran « Recevoir une liste ».
+  // Le code est dans la partie « # » de l'adresse, que le navigateur n'envoie jamais au site.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const code = extraireCode(window.location.hash);
+    if (!code) return;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    router.push({ pathname: '/listes/recevoir', params: { code } });
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
