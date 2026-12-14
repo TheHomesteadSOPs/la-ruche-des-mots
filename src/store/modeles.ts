@@ -1,5 +1,6 @@
 import type { BeeConfig, BeeState } from '../engine/bee';
 import type { Echange, ProfilJeu, Recompense } from '../engine/recompenses';
+import type { ModePratique } from '../engine/revision';
 import type { Mot } from '../engine/types';
 
 export interface Participant {
@@ -61,6 +62,10 @@ export interface EssaiPratique {
   motId: string;
   correct: boolean;
   date: number;
+  /** Ce qui a été écrit ou choisi (pour l'analyse des erreurs). */
+  reponse?: string;
+  /** Jeu utilisé (écrire par défaut). */
+  mode?: ModePratique;
 }
 
 export interface Reglages {

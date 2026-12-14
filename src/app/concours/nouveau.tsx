@@ -11,14 +11,16 @@ import { confirmer } from '../../components/outils';
 import { jouer } from '../../components/sons';
 
 export default function NouveauConcours() {
-  const params = useLocalSearchParams<{ tournoi?: string }>();
+  const params = useLocalSearchParams<{ tournoi?: string; participants?: string; titre?: string }>();
   const { donnees, ajouterParticipant, sauverEnCours, motParId } = useStore();
   const tournoi = donnees.tournois.find((t) => t.id === params.tournoi);
 
   const [titre, setTitre] = useState(
-    tournoi ? `${tournoi.nom} · manche ${tournoi.concoursIds.length + 1}` : `Concours du ${new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}`,
+    params.titre ? String(params.titre) : tournoi ? `${tournoi.nom} · manche ${tournoi.concoursIds.length + 1}` : `Concours du ${new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}`,
   );
-  const [choisis, setChoisis] = useState<string[]>(tournoi ? tournoi.participantIds : []);
+  const [choisis, setChoisis] = useState<string[]>(
+    tournoi ? tournoi.participantIds : params.participants ? String(params.participants).split(',').filter((id) => donnees.participants.some((p) => p.id === id)) : [],
+  );
   const [nouveau, setNouveau] = useState('');
   const [config, setConfig] = useState<BeeConfig>({ ...CONFIG_DEFAUT, minuterie: donnees.reglages.minuterieDefaut, ...(tournoi?.config ?? {}) });
   const [niveaux, setNiveaux] = useState<number[]>(tournoi?.config?.niveaux ?? [1, 2, 3]);

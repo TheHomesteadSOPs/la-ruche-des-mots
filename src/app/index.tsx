@@ -16,6 +16,7 @@ const TUILE_RECOMPENSES = { titre: 'Récompenses', detail: 'Étoiles, badges, tr
 
 const TUILES: { titre: string; detail: string; icone: string; lien: string }[] = [
   { titre: 'Pratique', detail: 'Un joueur, l’app dicte', icone: '🎧', lien: '/pratique' },
+  { titre: 'Dictée de sélection', detail: 'Ronde écrite pour la classe', icone: '✍️', lien: '/dictee' },
   { titre: 'Participants', detail: 'Joueurs et groupes', icone: '👥', lien: '/participants' },
   { titre: 'Tournois', detail: 'Plusieurs manches', icone: '🏆', lien: '/tournois' },
   { titre: 'Banque de mots', detail: 'Niveaux et listes', icone: '📚', lien: '/mots' },

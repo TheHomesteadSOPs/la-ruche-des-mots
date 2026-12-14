@@ -16,6 +16,10 @@ One host holds the phone, gets each word with its definition, example sentence, 
 - **Participants** with avatars, groups and statistics. Results can be shared.
 - **Gamification (v2):** original sound effects (hand claps for correct answers, trumpet fanfare for tournaments and winners, drumroll for the championship word, gentle sounds for misses, timer ticks), confetti, bounces, an animated podium and celebration screens. Sounds and animations can each be turned off in Réglages; animations also follow the device's "reduce motion" setting.
 - **Optional rewards (v2):** players earn stars (⭐) and XP for correct words, perfect practice sessions, contests and tournaments; daily practice streaks (🔥); 7 ranks from 🥚 to 👑; 19 badges. In the "Coffre aux trésors", parents create real-world rewards with a star price (dessert, screen time, movie night…); each exchange is confirmed through a simple parent question. The whole system can be turned off in Réglages.
+- **Smart review (v3):** every word a player misses comes back after 1, 3, 7 and 14 days (Leitner boxes) until it is mastered. "Révision du jour" appears in Pratique and on the player's page. Only a typed answer moves a word up; a correct pick in a choice game doesn't.
+- **"Ce qui accroche" error report (v3):** each wrong answer is classified (accents and signs, double consonants, silent final letters, homophones, same sound with another spelling, one letter off, word to memorize) with examples and a strategy parents or teachers can try.
+- **Study games (v3):** besides typing the word, "Le bon mot" (pick the right spelling among four plausible ones, generated from common French mistakes and homophones) and "Mot à trous" (complete the tricky part: accent, double consonant, o/au/eau, an/en…). Good for younger kids and for discovering a new list.
+- **Dictée de sélection (v3):** a written qualifying round for a whole class, like the written rounds US school bees use. The app reads each word (word, sentence, word), shows the host the answer key, takes each player's score, ranks them (ties at the cutoff all qualify) and starts the oral bee with the finalists.
 - **Privacy:** no account, no ads, no analytics, no network calls. Data stays on the device; export and full delete are in Réglages.
 
 ## Development
@@ -31,7 +35,8 @@ npm run typecheck
 
 ```
 src/app/           screens (Expo Router)
-src/engine/        bee.ts (pure rules engine), orthographe.ts (answer checking, spelling aloud), recompenses.ts (stars, XP, streaks, badges)
+src/engine/        bee.ts (pure rules engine), orthographe.ts (answer checking, spelling aloud), recompenses.ts (stars, XP, streaks, badges),
+                   revision.ts (spaced review), erreurs.ts (error analysis), pieges.ts (study games), dictee.ts (qualifying dictation)
 src/data/          banque.ts (word bank), pool.ts, import.ts
 src/store/         local persistence (AsyncStorage)
 src/components/    UI kit, anim.tsx (animations), sons.ts (sound effects), jeu.tsx (rewards UI)

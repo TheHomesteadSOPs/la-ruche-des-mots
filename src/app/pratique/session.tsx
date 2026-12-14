@@ -11,13 +11,16 @@ import { Bouton, Ecran, Rangee, Stat, Texte, Titre, Vide } from '../../component
 import { dire, silence, vibrer } from '../../components/voix';
 import { BANQUE } from '../../data/banque';
 import { comparer, estCorrect } from '../../engine/orthographe';
+import { choixMultiples, trou } from '../../engine/pieges';
+import { motsDus, type ModePratique } from '../../engine/revision';
 import type { Mot } from '../../engine/types';
 import { useStore } from '../../store/store';
 
 const ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'î', 'ï', 'ô', 'û', 'ù', 'ü', 'ç', 'œ', 'æ', '’', '-'];
 
 export default function Session() {
-  const params = useLocalSearchParams<{ participant: string; source: string; nombre: string }>();
+  const params = useLocalSearchParams<{ participant: string; source: string; nombre: string; mode?: string }>();
+  const mode: ModePratique = params.mode === 'choix' || params.mode === 'trous' ? params.mode : 'ecrire';
   const { donnees, motParId, ajouterEssai, participantParId, gagner } = useStore();
   const r = donnees.reglages;
   const joueur = participantParId(params.participant);
@@ -28,6 +31,12 @@ export default function Session() {
     if (src.startsWith('niveau:')) mots = BANQUE.filter((m) => m.niveau === Number(src.split(':')[1]));
     else if (src.startsWith('liste:')) mots = donnees.listes.find((l) => l.id === src.slice(6))?.mots ?? [];
     else if (src === 'revoir') mots = motsARevoir(donnees.pratique, params.participant).map((id) => motParId(id)).filter((m): m is Mot => !!m);
+    else if (src === 'revision') {
+      // Révision du jour : les mots les plus en retard d'abord, sans mélanger.
+      const dus = motsDus(donnees.pratique, params.participant).map((id) => motParId(id)).filter((m): m is Mot => !!m);
+      const n = Number(params.nombre) || 0;
+      return n > 0 ? melanger(dus.slice(0, n)) : melanger(dus);
+    }
     else mots = BANQUE;
     const n = Number(params.nombre) || 0;
     const m = melanger(mots);
@@ -47,6 +56,8 @@ export default function Session() {
   const jeu = r.recompenses;
   const champ = useRef<React.ComponentRef<typeof TextInput>>(null);
   const mot = file[i];
+  // Choix des jeux d'étude, figés pour chaque mot.
+  const jeuMot = useMemo(() => (mot ? { choix: choixMultiples(mot), trou: trou(mot) } : undefined), [mot]);
 
   useEffect(() => {
     if (mot && r.lireAuto) {
@@ -76,9 +87,10 @@ export default function Session() {
 
   const mot2 = (m: Mot) => (r.accepteRectifiee ? m : { ...m, variantes: (m.variantes ?? []).filter((v) => v.replace("'", '’') === m.mot) });
 
-  const verifier = (passer = false) => {
+  const verifier = (passer = false, donnee = reponse) => {
     if (!mot) return;
-    const ok = !passer && estCorrect(reponse, mot2(mot));
+    if (donnee !== reponse) setReponse(donnee);
+    const ok = !passer && estCorrect(donnee, mot2(mot));
     const nouveauCombo = ok ? combo + 1 : 0;
     setVerdict(ok);
     setCombo(nouveauCombo);
@@ -90,9 +102,9 @@ export default function Session() {
       setEtoilesSession((x) => x + g.etoiles);
       setGain({ texte: `+${g.etoiles} ⭐`, cle: Date.now() });
     }
-    setResultats((x) => [...x, { mot, correct: ok, reponse: passer ? '' : reponse }]);
+    setResultats((x) => [...x, { mot, correct: ok, reponse: passer ? '' : donnee }]);
     if (params.participant && params.participant !== 'invite') {
-      ajouterEssai({ participantId: params.participant, motId: mot.id, correct: ok, date: Date.now() });
+      ajouterEssai({ participantId: params.participant, motId: mot.id, correct: ok, date: Date.now(), reponse: passer ? '' : donnee, mode });
     }
     if (!ok) setTimeout(() => dire(`${mot.mot}`, r), 450);
   };
@@ -136,7 +148,7 @@ export default function Session() {
           </View>
         ))}
         {rates.length && joueur ? (
-          <Bouton titre="Repratiquer les mots ratés" icone="🔁" onPress={() => router.replace({ pathname: '/pratique/session', params: { participant: params.participant, source: 'revoir', nombre: '0' } })} />
+          <Bouton titre="Repratiquer les mots ratés" icone="🔁" onPress={() => router.replace({ pathname: '/pratique/session', params: { participant: params.participant, source: 'revoir', nombre: '0', mode } })} />
         ) : null}
         <Bouton titre="Terminer" variante="nuit" onPress={() => router.back()} />
       </Ecran>
@@ -178,7 +190,9 @@ export default function Session() {
         <FicheMot key={mot.id} mot={mot} cacherMot={verdict === null} animateur={false} />
       </View>
 
-      {verdict === null ? (
+      {verdict === null && mode !== 'ecrire' && jeuMot ? (
+        <JeuChoix mode={mode} jeu={jeuMot} onChoix={(v) => verifier(false, v)} onPasser={() => verifier(true, '')} />
+      ) : verdict === null ? (
         <>
           <TextInput
             ref={champ}
@@ -243,6 +257,56 @@ function bravo(i: number, combo: number): string {
   return BRAVOS[i % BRAVOS.length];
 }
 
+/** Jeux d'étude : « Le bon mot » (choisir la bonne graphie) et « Mot à trous » (compléter le piège). */
+function JeuChoix({
+  mode,
+  jeu,
+  onChoix,
+  onPasser,
+}: {
+  mode: 'choix' | 'trous';
+  jeu: { choix: string[]; trou: ReturnType<typeof trou> };
+  onChoix: (reponse: string) => void;
+  onPasser: () => void;
+}) {
+  const t = jeu.trou;
+  return (
+    <View style={{ gap: E.m }}>
+      {mode === 'choix' ? (
+        <Texte centre style={{ fontWeight: '800' }}>Quelle est la bonne orthographe ?</Texte>
+      ) : (
+        <>
+          <Texte centre style={{ fontWeight: '800' }}>Quelles lettres manquent ?</Texte>
+          <View style={styles.trou} accessibilityLabel={`${t.avant}, trou, ${t.apres}`}>
+            <Text style={styles.trouTexte}>{t.avant}</Text>
+            <View style={styles.trouCase}>
+              <Text style={[styles.trouTexte, { color: C.mielFonce }]}>?</Text>
+            </View>
+            <Text style={styles.trouTexte}>{t.apres}</Text>
+          </View>
+        </>
+      )}
+      <View style={styles.choix}>
+        {(mode === 'choix' ? jeu.choix : t.choix).map((c) => {
+          const complet = mode === 'choix' ? c : t.avant + c + t.apres;
+          return (
+            <Pressable
+              key={c || '∅'}
+              accessibilityRole="button"
+              accessibilityLabel={mode === 'choix' ? c : c ? `Lettres ${c}` : 'Aucune lettre'}
+              onPress={() => onChoix(complet)}
+              style={({ pressed }) => [styles.choixBouton, pressed && { backgroundColor: C.mielClair }]}
+            >
+              <Text style={styles.choixTexte}>{mode === 'choix' ? c : c || '(rien)'}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Bouton variante="fantome" titre="Je ne sais pas, voir la réponse" onPress={onPasser} />
+    </View>
+  );
+}
+
 function Animation({ ok, cle, children }: { ok: boolean; cle: number; children: React.ReactNode }) {
   return ok ? <Rebond cle={cle}>{children}</Rebond> : <Secousse cle={cle}>{children}</Secousse>;
 }
@@ -257,5 +321,11 @@ const styles = StyleSheet.create({
   verdictTitre: { fontSize: 22, fontWeight: '900' },
   combo: { backgroundColor: '#FFE3D6', borderColor: '#F4A582', borderWidth: 1.5, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 10 },
   comboTexte: { fontWeight: '900', color: '#B23A0E', fontSize: 15 },
+  trou: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 2 },
+  trouTexte: { fontSize: 32, fontWeight: '900', color: C.nuit },
+  trouCase: { minWidth: 48, height: 48, borderRadius: R.s, borderWidth: 2, borderStyle: 'dashed', borderColor: C.miel, backgroundColor: C.mielClair, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  choix: { flexDirection: 'row', flexWrap: 'wrap', gap: E.s, justifyContent: 'center' },
+  choixBouton: { flexBasis: '46%', flexGrow: 1, minHeight: 64, borderRadius: R.m, borderWidth: 2, borderColor: C.nuit, backgroundColor: C.carte, alignItems: 'center', justifyContent: 'center', padding: E.s },
+  choixTexte: { fontSize: 24, fontWeight: '800', color: C.nuit },
   rate: { backgroundColor: C.carte, borderRadius: R.s, padding: E.m, borderWidth: 1, borderColor: C.bord, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });
