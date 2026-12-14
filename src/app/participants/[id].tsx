@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CarteProgression, GrilleBadges } from '../../components/jeu';
 import { confirmer, motsARevoir } from '../../components/outils';
+import { ProgresOrthographe } from '../../components/progres';
 import { C } from '../../components/theme';
 import { Avatar, Bouton, Carte, Champ, Ecran, Puce, Rangee, SousTitre, Stat, Texte, Vide } from '../../components/ui';
 import { NIVEAUX } from '../../engine/types';
@@ -93,6 +94,8 @@ export default function Participant() {
         <Stat valeur={stats.essais} libelle="mots en pratique" />
         <Stat valeur={stats.tauxPratique != null ? `${stats.tauxPratique} %` : '—'} libelle="réussite en pratique" />
       </Rangee>
+
+      <ProgresOrthographe participantId={p.id} essais={donnees.pratique} motParId={motParId} />
 
       {donnees.reglages.recompenses ? (
         <>
