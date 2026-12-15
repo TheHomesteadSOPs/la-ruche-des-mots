@@ -95,8 +95,8 @@ describe('partage de listes', () => {
   });
 
   test('les doublons et les entrées invalides sont écartés à la réception', () => {
-    const brut = JSON.stringify({ n: 'X', m: [['chat'], ['Chat'], [42], 'texte', ['chien']] });
-    const b64 = Buffer.from(brut, 'utf8').toString('base64url');
+    // base64url de {"n":"X","m":[["chat"],["Chat"],[42],"texte",["chien"]]}
+    const b64 = 'eyJuIjoiWCIsIm0iOltbImNoYXQiXSxbIkNoYXQiXSxbNDJdLCJ0ZXh0ZSIsWyJjaGllbiJdXX0';
     expect(decoderListe(PREFIXE_CODE + b64)?.mots.map((m) => m.mot)).toEqual(['chat', 'chien']);
   });
 });

@@ -634,7 +634,7 @@ export const A3: Ligne[] = [
   ['trophée', 'n.m.', 'Objet remis au gagnant d’une compétition.', 'Notre équipe a gagné le trophée du tournoi de hockey.', 'Du latin « tropaeum », du grec « tropaion ».', 'tʁɔ.fe', { n: 'Nom masculin terminé par « -ée ».' }],
   ['athlète', 'n.', 'Personne qui pratique un sport de façon sérieuse.', 'Cette athlète québécoise a gagné une médaille en patinage de vitesse.', 'Du grec « athlêtês ».', 'at.lɛt', { n: 'Un « th » et un accent grave.' }],
   ['rhume', 'n.m.', 'Maladie légère qui fait couler le nez.', 'J’ai attrapé un rhume en jouant dehors sans tuque.', 'Du grec « rheuma » (écoulement).', 'ʁym', { n: 'Un « h » muet après le « r ».' }],
-  ['bicyclette', 'n.f.', 'Vélo.', 'Je range ma bicyclette dans le cabanon pour l’hiver.', 'Formé de « bi- » et du grec « kuklos » (cercle).', 'bi.si.klɛt', { n: 'Un « y » et deux « t ».' }],
+  ['bicyclette', 'n.f.', 'Vélo : véhicule à deux roues qu’on fait avancer avec des pédales.', 'Je range ma bicyclette dans le cabanon pour l’hiver.', 'Formé de « bi- » et du grec « kuklos » (cercle).', 'bi.si.klɛt', { n: 'Un « y » et deux « t ».' }],
   ['hygiène', 'n.f.', 'Ensemble des gestes qui gardent le corps propre et en bonne santé.', 'Se laver les mains est une règle d’hygiène importante.', 'Du grec « hugieinos » (bon pour la santé).', 'i.ʒjɛn', { n: 'Un « h » muet, puis un « y ».' }],
   ['cygne', 'n.m.', 'Grand oiseau aquatique au long cou, souvent blanc.', 'Un cygne blanc glisse sur l’étang.', 'Du latin « cycnus », du grec « kuknos ».', 'siɲ', { h: ['signe'] }],
   ['mystère', 'n.m.', 'Chose cachée qu’on ne comprend pas.', 'La disparition de ma mitaine reste un mystère.', 'Du latin « mysterium », du grec « mustêrion ».', 'mis.tɛʁ', { n: 'Un « y » après le « m ».' }],
