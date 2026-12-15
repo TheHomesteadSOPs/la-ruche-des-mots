@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { C } from '../../components/theme';
 import { Bouton, Carte, Champ, Ecran, Puce, Rangee, Segment, Texte, Vide } from '../../components/ui';
@@ -8,6 +8,8 @@ import { normaliser } from '../../engine/orthographe';
 import { NIVEAUX, nomClasse } from '../../engine/types';
 import { useStore } from '../../store/store';
 
+const PAR_PAGE = 60;
+
 const sansAccent = (s: string) => normaliser(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export default function Mots() {
@@ -15,11 +17,15 @@ export default function Mots() {
   const [onglet, setOnglet] = useState<'banque' | 'listes'>('banque');
   const [niveau, setNiveau] = useState<number | null>(null);
   const [recherche, setRecherche] = useState('');
+  const [affiches, setAffiches] = useState(PAR_PAGE);
 
   const resultats = useMemo(() => {
     const q = sansAccent(recherche);
     return BANQUE.filter((m) => (niveau ? m.niveau === niveau : true)).filter((m) => (q ? sansAccent(m.mot).includes(q) : true));
   }, [niveau, recherche]);
+
+  // Revient au début quand le filtre change : la banque compte plus de 1 500 mots.
+  useEffect(() => setAffiches(PAR_PAGE), [niveau, recherche]);
 
   return (
     <Ecran>
@@ -45,7 +51,10 @@ export default function Mots() {
           <Texte doux style={{ fontSize: 13 }}>
             Graphies conformes aux recommandations de l’Office québécois de la langue française. L’orthographe rectifiée est acceptée lorsqu’elle existe.
           </Texte>
-          {resultats.map((m) => (
+          <Texte doux style={{ fontSize: 13 }}>
+            {resultats.length} mot{resultats.length > 1 ? 's' : ''}
+          </Texte>
+          {resultats.slice(0, affiches).map((m) => (
             <Carte key={m.id} onPress={() => router.push(`/mots/${m.id}`)} label={`Voir ${m.mot}`} style={{ paddingVertical: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={{ fontSize: 18, fontWeight: '800', color: C.nuit, flex: 1 }}>
@@ -58,11 +67,15 @@ export default function Mots() {
               </Texte>
             </Carte>
           ))}
+          {resultats.length > affiches ? (
+            <Bouton titre={`Afficher plus (${resultats.length - affiches} autres)`} variante="secondaire" onPress={() => setAffiches(affiches + PAR_PAGE)} />
+          ) : null}
           {resultats.length === 0 ? <Vide emoji="🔎" titre="Aucun mot trouvé" texte="Essayez une autre recherche." /> : null}
         </>
       ) : (
         <>
           <Bouton titre="Créer une liste" icone="📝" onPress={() => router.push('/listes/nouvelle')} />
+          <Bouton titre="Recevoir une liste" icone="📥" variante="secondaire" onPress={() => router.push('/listes/recevoir')} />
           <Texte doux style={{ fontSize: 14 }}>
             Ajoutez vos propres mots : la liste de la semaine, le vocabulaire d’un thème ou la liste orthographique de votre classe.
           </Texte>

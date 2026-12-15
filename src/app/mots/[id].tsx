@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { FicheMot } from '../../components/FicheMot';
-import { Carte, Ecran, Vide } from '../../components/ui';
+import { Carte, Ecran, Texte, Vide } from '../../components/ui';
 import { useStore } from '../../store/store';
 
 export default function DetailMot() {
@@ -15,6 +15,11 @@ export default function DetailMot() {
       <Carte>
         <FicheMot mot={mot} />
       </Carte>
+      {mot.aVerifier ? (
+        <Texte doux style={{ fontSize: 13 }}>
+          Nouveau mot : sa fiche (définition, phrase, origine et prononciation) n’a pas encore été révisée par une enseignante ou un enseignant.
+        </Texte>
+      ) : null}
     </Ecran>
   );
 }

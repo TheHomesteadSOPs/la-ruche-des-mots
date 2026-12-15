@@ -5,6 +5,8 @@ export const MARQUE = {
   editeur: 'Quebec Spelling Bee Masters',
   courriel: 'confidentialite@exemple.ca',
   site: 'https://exemple.ca',
-  version: '3.0.0',
+  /** Version web de l'app, utilisée pour les liens de partage de listes. */
+  web: 'https://thehomesteadsops.github.io/la-ruche-des-mots/',
+  version: '3.1.0',
   majPolitique: '29 novembre 2026',
 };

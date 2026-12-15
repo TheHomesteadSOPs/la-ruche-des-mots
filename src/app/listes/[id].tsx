@@ -110,6 +110,10 @@ export default function EditionListe() {
         </View>
       ))}
 
+      {existante && liste.mots.length > 0 ? (
+        <Bouton titre="Partager la liste (code QR)" icone="📲" variante="secondaire" onPress={() => router.push(`/listes/partager?id=${liste.id}`)} />
+      ) : null}
+
       {existante ? (
         <Bouton
           titre="Supprimer la liste"

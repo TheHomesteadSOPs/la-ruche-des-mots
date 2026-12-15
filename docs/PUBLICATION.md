@@ -90,9 +90,13 @@ Test on real devices first with `--profile preview` (Android APK) or TestFlight 
 
 **Screenshots needed:** iPhone 6.9" (1320×2868) and 6.5", iPad 13" (because `supportsTablet` is on), Android phone. Suggested screens: Accueil, concours en direct, mot du championnat, résultats, tournoi, pratique.
 
+## 5b. List sharing (v3.1)
+
+The "Partager la liste" screen opens the device share sheet with a link to the web version. The list itself is encoded after the `#` of the link and is never sent to a server, so the data safety answers above stay the same. If you list the app in Apple's Kids Category, put this share button behind the same parent question the Coffre aux trésors uses, since it lets a child send a link out of the app.
+
 ## 6. Language and curriculum standards
 
 - **Charter of the French Language / Bill 96:** the entire interface, store listing, privacy policy and terms are in French. No English text is shown to users. If an English version is added later, the French version must stay at least as available.
 - **OQLF:** spellings follow the Banque de dépannage linguistique and the Grand dictionnaire terminologique (e.g. *courriel*, *chiropraticien*). Where the 1990 rectified spelling exists (*ognon*, *évènement*, *traineau*, *huitre*, *interpeler*, *millefeuille*), both spellings are accepted, which is the OQLF position.
 - **MEQ:** the six levels follow Quebec school cycles (1er, 2e, 3e cycle du primaire; 1er and 2e cycle du secondaire; advanced). The MEQ's *Liste orthographique à l’usage du primaire* is the official reference for elementary words; teachers can paste that list (or any weekly list) into **Banque de mots → Mes listes → Coller une liste**, and words already in the bank pick up their definitions automatically.
-- **Recommended before launch:** have a qualified French-language reviewer (linguist or teacher) review the 182 definitions, sentences, etymologies and IPA transcriptions in `src/data/banque.ts`, and check level placement against the MEQ list. This review is what lets you claim alignment publicly.
+- **Recommended before launch:** have a qualified French-language reviewer (linguist or teacher) review the definitions, sentences, etymologies and IPA transcriptions in `src/data/banque.ts`, and check level placement against the MEQ list. This review is what lets you claim alignment publicly. Since v3.1 the bank has 1,532 words: the 1,350 added in v3.1 are listed in `docs/revision/mots-a-reviser.csv` with columns for the reviewer's approval and corrections.

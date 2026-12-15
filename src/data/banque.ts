@@ -10,9 +10,10 @@
  * Format : [mot, classe, définition, phrase, origine, API, extras]
  */
 import type { Mot } from '../engine/types';
+import { A1, A2, A3, A4, A5, A6 } from './banque-ajouts';
 
 type Extras = { v?: string[]; h?: string[]; n?: string; q?: boolean; a?: string[] };
-type Ligne = [string, string, string, string, string, string, Extras?];
+export type Ligne = [string, string, string, string, string, string, Extras?];
 
 const N1: Ligne[] = [
   ['ami', 'n.m.', 'Personne à qui l’on est lié par l’affection.', 'Mon ami Léo vient jouer chez moi samedi.', 'Du latin « amicus ».', 'a.mi', { n: 'Féminin : amie.' }],
@@ -214,7 +215,7 @@ const N6: Ligne[] = [
   ['pittoresque', 'adj.', 'Qui attire l’attention par son charme original.', 'Le Vieux-Québec est un quartier pittoresque.', 'De l’italien « pittoresco », de « pittore » (peintre).', 'pi.tɔ.ʁɛsk'],
 ];
 
-function construire(niveau: number, lignes: Ligne[]): Mot[] {
+function construire(niveau: number, lignes: Ligne[], aVerifier = false): Mot[] {
   return lignes.map(([mot, classe, definition, phrase, origine, api, x]) => ({
     id: `b${niveau}-${mot.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z]/g, '').toLowerCase()}`,
     mot,
@@ -229,6 +230,7 @@ function construire(niveau: number, lignes: Ligne[]): Mot[] {
     ...(x?.h ? { homophones: x.h } : {}),
     ...(x?.n ? { note: x.n } : {}),
     ...(x?.q ? { quebecisme: true } : {}),
+    ...(aVerifier ? { aVerifier: true } : {}),
   }));
 }
 
@@ -239,6 +241,13 @@ export const BANQUE: Mot[] = [
   ...construire(4, N4),
   ...construire(5, N5),
   ...construire(6, N6),
+  // Ajouts de la version 3.1, pas encore révisés par un enseignant (voir banque-ajouts.ts).
+  ...construire(1, A1, true),
+  ...construire(2, A2, true),
+  ...construire(3, A3, true),
+  ...construire(4, A4, true),
+  ...construire(5, A5, true),
+  ...construire(6, A6, true),
 ];
 
 export const BANQUE_PAR_ID: Record<string, Mot> = Object.fromEntries(BANQUE.map((m) => [m.id, m]));
